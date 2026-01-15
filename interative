@@ -1,0 +1,51 @@
+import time
+import sys
+from functools import lru_cache
+
+
+def fib_iter(n):
+    if n < 2:
+        return n if n > 0 else 0
+
+    a, b = 0, 1
+    for _ in range(2, n + 1):
+        a, b = b, a + b
+    return b
+
+
+@lru_cache(maxsize=None)
+def fib_rec(n):
+    if n < 2:
+        return n if n > 0 else 0
+    return fib_rec(n - 1) + fib_rec(n - 2)
+
+
+def sum_nested(lst):
+    total = 0
+    for item in lst:
+        total += sum_nested(item) if isinstance(item, list) else item
+    return total
+
+
+def time_it(func, *args):
+    start = time.perf_counter()
+    result = func(*args)
+    return result, time.perf_counter() - start
+
+
+if __name__ == "__main__":
+    sys.setrecursionlimit(10000)
+
+    n = 50
+    print(f"Сравнение вычисления F({n})")
+
+    res1, t1 = time_it(fib_iter, n)
+    res2, t2 = time_it(fib_rec, n)
+
+    print(f"\nИтеративно: {res1} ({t1:.6f} с)")
+    print(f"Рекурсивно: {res2} ({t2:.6f} с)")
+
+    if res1 == res2:
+        print(f"Результаты совпадают")
+        if t2 > 0:
+            print(f"Рекурсия медленнее в {t2 / t1:.1f} раз")
